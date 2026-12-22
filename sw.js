@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocanote-v9';
+const CACHE_NAME = 'vocanote-v11';
 const ASSETS = [
   './',
   './index.html',

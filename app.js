@@ -71,6 +71,7 @@ const els = {
   quizPromptMain: $('quizPromptMain'),
   quizPromptPhonetic: $('quizPromptPhonetic'),
   quizAudioBtn: $('quizAudioBtn'),
+  quizYouGlishBtn: $('quizYouGlishBtn'),
   quizHintBtn: $('quizHintBtn'),
   quizHintText: $('quizHintText'),
   quizAnswerForm: $('quizAnswerForm'),
@@ -106,7 +107,19 @@ const els = {
   openSettingsBtn: $('openSettingsBtn'),
   closeSettingsModalBtn: $('closeSettingsModalBtn'),
   exportJsonBtn: $('exportJsonBtn'),
-  importJsonInput: $('importJsonInput')
+  importJsonInput: $('importJsonInput'),
+
+  // YouGlish Modal
+  youglishModalBackdrop: $('youglishModalBackdrop'),
+  ygModalWord: $('ygModalWord'),
+  ygModalStatus: $('ygModalStatus'),
+  closeYgModalBtn: $('closeYgModalBtn'),
+  ygAccentBar: $('ygAccentBar'),
+  ygWidgetContainer: $('ygWidgetContainer'),
+  ygPrevBtn: $('ygPrevBtn'),
+  ygReplayBtn: $('ygReplayBtn'),
+  ygNextBtn: $('ygNextBtn'),
+  ygExternalLink: $('ygExternalLink')
 };
 
 // Utilities
@@ -327,14 +340,22 @@ function renderSearchResult(entry) {
             <span class="phonetic-text">${displayPhonetic ? formatPhoneticHtml(displayPhonetic) : '발음기호 없음'}</span>
           </div>
         </div>
-        <button type="button" class="audio-btn" id="resultAudioBtn" aria-label="발음 듣기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-          </svg>
-          <span>발음</span>
-        </button>
+        <div class="audio-btn-group">
+          <button type="button" class="audio-btn" id="resultAudioBtn" aria-label="발음 듣기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span>발음</span>
+          </button>
+          <button type="button" class="yg-btn" id="resultYouGlishBtn" aria-label="YouGlish 실제 원어민 발음 듣기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>유글리쉬</span>
+          </button>
+        </div>
       </div>
 
       <div class="meaning-box">
@@ -366,6 +387,11 @@ function renderSearchResult(entry) {
   const audioBtn = $('resultAudioBtn');
   audioBtn.addEventListener('click', () => {
     handlePlayAudio(entry.word, entry.audioUrl, audioBtn);
+  });
+
+  const ygBtn = $('resultYouGlishBtn');
+  ygBtn.addEventListener('click', () => {
+    openYouGlishModal(entry.word);
   });
 
   const saveBtn = $('resultSaveBtn');
@@ -499,12 +525,20 @@ function renderSavedWords() {
               <span class="saved-word-text">${escapeHtml(item.word)}</span>
               ${item.phonetic ? `<span class="saved-phonetic">${formatPhoneticHtml(item.phonetic)}</span>` : ''}
             </div>
-            <button type="button" class="audio-btn audio-icon-only" data-action="audio" aria-label="${escapeHtml(item.word)} 발음 듣기">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              </svg>
-            </button>
+            <div class="audio-btn-group">
+              <button type="button" class="yg-btn yg-btn-sm" data-action="youglish" aria-label="${escapeHtml(item.word)} 유글리쉬 발음 듣기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span>YG</span>
+              </button>
+              <button type="button" class="audio-btn audio-icon-only" data-action="audio" aria-label="${escapeHtml(item.word)} 발음 듣기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="saved-meaning ${blurSavedMeanings ? 'blurred' : ''}" data-action="reveal">
             ${escapeHtml(item.meaning)}
@@ -644,6 +678,7 @@ function renderCurrentQuizQuestion() {
     els.quizPromptPhonetic.innerHTML = item.phonetic ? formatPhoneticHtml(item.phonetic) : '';
     els.quizPromptPhonetic.classList.toggle('hidden', !item.phonetic);
     els.quizAudioBtn.classList.remove('hidden');
+    els.quizYouGlishBtn.classList.remove('hidden');
     els.quizHintBtn.classList.add('hidden');
     els.quizAnswerInput.placeholder = '한글 뜻을 입력하세요';
     els.quizAnswerInput.setAttribute('lang', 'ko');
@@ -656,6 +691,7 @@ function renderCurrentQuizQuestion() {
     els.quizPromptMain.textContent = item.meaning;
     els.quizPromptPhonetic.classList.add('hidden');
     els.quizAudioBtn.classList.add('hidden');
+    els.quizYouGlishBtn.classList.add('hidden');
     els.quizHintBtn.classList.remove('hidden');
     els.quizAnswerInput.placeholder = '영어 단어를 입력하세요';
     els.quizAnswerInput.setAttribute('lang', 'en');
@@ -717,6 +753,7 @@ function submitQuizAnswer(isSkip = false) {
       item.phonetic ? ` <span class="phonetic-text">${formatPhoneticHtml(item.phonetic)}</span>` : ''
     }`;
     els.quizAudioBtn.classList.remove('hidden');
+    els.quizYouGlishBtn.classList.remove('hidden');
     handlePlayAudio(item.word, item.audioUrl, els.quizAudioBtn);
   }
 
@@ -830,6 +867,120 @@ function closeSettingsModal() {
 }
 
 // ==========================================
+// YOUGLISH NATIVE PRONUNCIATION WIDGET
+// ==========================================
+let ygWidget = null;
+let ygCurrentWord = '';
+let ygAccent = 'us';
+let ygTotalResults = 0;
+let ygPendingFetch = false;
+
+function updateYgExternalLink() {
+  const accentPath = ygAccent || 'all';
+  els.ygExternalLink.href = `https://youglish.com/pronounce/${encodeURIComponent(
+    ygCurrentWord
+  )}/english/${accentPath}`;
+}
+
+function initYgWidgetIfReady() {
+  if (ygWidget || !window.YG || !window.YG.Widget) return Boolean(ygWidget);
+
+  const containerWidth = Math.min(
+    460,
+    Math.max(280, (els.ygWidgetContainer.parentElement?.clientWidth || 340) - 2)
+  );
+
+  ygWidget = new window.YG.Widget('ygWidgetContainer', {
+    width: containerWidth,
+    components: 9,
+    events: {
+      onFetchDone: (e) => {
+        ygTotalResults = e?.totalResult || 0;
+        if (ygTotalResults === 0) {
+          if (ygAccent !== '') {
+            // Auto-retry with all accents when US/UK has no exact match
+            ygAccent = '';
+            syncYgAccentButtons();
+            updateYgExternalLink();
+            els.ygModalStatus.textContent = '미국식 영상이 없어 전체 영어 발음으로 검색 중...';
+            ygWidget.fetch(ygCurrentWord, 'english');
+            return;
+          }
+          els.ygModalStatus.textContent = 'YouGlish에서 일치하는 영상을 찾지 못했습니다.';
+        } else {
+          els.ygModalStatus.textContent = `실제 원어민 발음 ${ygTotalResults.toLocaleString()}개 찾음 · 1번째 재생`;
+        }
+      },
+      onVideoChange: (e) => {
+        if (ygTotalResults > 0 && e?.trackNumber) {
+          els.ygModalStatus.textContent = `실제 원어민 발음 ${e.trackNumber} / ${ygTotalResults.toLocaleString()}`;
+        }
+      },
+      onError: () => {
+        els.ygModalStatus.textContent = '재생이 제한된 영상입니다. "다음 원어민" 또는 하단 링크를 눌러보세요.';
+      }
+    }
+  });
+
+  if (ygPendingFetch && ygCurrentWord) {
+    ygPendingFetch = false;
+    fetchCurrentYgWord();
+  }
+  return true;
+}
+
+window.onYouglishAPIReady = () => {
+  initYgWidgetIfReady();
+};
+
+function syncYgAccentButtons() {
+  els.ygAccentBar.querySelectorAll('.pill-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.accent === ygAccent);
+  });
+}
+
+function fetchCurrentYgWord() {
+  if (!ygCurrentWord) return;
+  updateYgExternalLink();
+  els.ygModalStatus.textContent = 'YouGlish 원어민 실제 발음 불러오는 중...';
+
+  if (!initYgWidgetIfReady()) {
+    ygPendingFetch = true;
+    return;
+  }
+
+  if (ygAccent) {
+    ygWidget.fetch(ygCurrentWord, 'english', ygAccent);
+  } else {
+    ygWidget.fetch(ygCurrentWord, 'english');
+  }
+}
+
+function openYouGlishModal(word) {
+  const clean = String(word || '').trim();
+  if (!clean) return;
+
+  ygCurrentWord = clean;
+  els.ygModalWord.textContent = clean;
+  syncYgAccentButtons();
+
+  els.youglishModalBackdrop.classList.remove('hidden');
+  els.youglishModalBackdrop.setAttribute('aria-hidden', 'false');
+
+  fetchCurrentYgWord();
+}
+
+function closeYouGlishModal() {
+  if (ygWidget && typeof ygWidget.pause === 'function') {
+    try {
+      ygWidget.pause();
+    } catch (_) {}
+  }
+  els.youglishModalBackdrop.classList.add('hidden');
+  els.youglishModalBackdrop.setAttribute('aria-hidden', 'true');
+}
+
+// ==========================================
 // EVENT LISTENERS
 // ==========================================
 function bindEvents() {
@@ -896,6 +1047,8 @@ function bindEvents() {
 
     if (action === 'audio') {
       handlePlayAudio(item.word, item.audioUrl, actionEl);
+    } else if (action === 'youglish') {
+      openYouGlishModal(item.word);
     } else if (action === 'edit') {
       openWordModal(item, true);
     } else if (action === 'delete') {
@@ -943,6 +1096,12 @@ function bindEvents() {
     if (!quizSession) return;
     const item = quizSession.questions[quizSession.index];
     handlePlayAudio(item.word, item.audioUrl, els.quizAudioBtn);
+  });
+
+  els.quizYouGlishBtn.addEventListener('click', () => {
+    if (!quizSession) return;
+    const item = quizSession.questions[quizSession.index];
+    openYouGlishModal(item.word);
   });
 
   els.quizHintBtn.addEventListener('click', () => {
@@ -1005,6 +1164,30 @@ function bindEvents() {
     if (currentSearchResult && currentSearchResult.word === word.toLowerCase()) {
       renderSearchResult({ ...currentSearchResult, meaning });
     }
+  });
+
+  // YouGlish Modal controls
+  els.closeYgModalBtn.addEventListener('click', closeYouGlishModal);
+  els.youglishModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === els.youglishModalBackdrop) closeYouGlishModal();
+  });
+
+  els.ygAccentBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    ygAccent = btn.dataset.accent;
+    syncYgAccentButtons();
+    fetchCurrentYgWord();
+  });
+
+  els.ygPrevBtn.addEventListener('click', () => {
+    if (ygWidget && typeof ygWidget.previous === 'function') ygWidget.previous();
+  });
+  els.ygReplayBtn.addEventListener('click', () => {
+    if (ygWidget && typeof ygWidget.replay === 'function') ygWidget.replay();
+  });
+  els.ygNextBtn.addEventListener('click', () => {
+    if (ygWidget && typeof ygWidget.next === 'function') ygWidget.next();
   });
 
   // Settings Modal & Backup

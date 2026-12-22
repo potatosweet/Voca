@@ -192,14 +192,22 @@
             <div class="quiz-prompt-area" id="quizPromptArea">
               <div class="quiz-prompt-word" id="quizPromptMain">serendipity</div>
               <div class="quiz-prompt-phonetic" id="quizPromptPhonetic">/ˌser.ənˈdɪp.ə.ti/</div>
-              <button type="button" class="audio-btn audio-btn-lg" id="quizAudioBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                </svg>
-                <span>발음 듣기</span>
-              </button>
+              <div class="quiz-audio-group">
+                <button type="button" class="audio-btn audio-btn-lg" id="quizAudioBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span>발음 듣기</span>
+                </button>
+                <button type="button" class="yg-btn yg-btn-lg" id="quizYouGlishBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <span>유글리쉬</span>
+                </button>
+              </div>
               <button type="button" class="text-btn hint-btn hidden" id="quizHintBtn">힌트 보기</button>
               <div class="quiz-hint-text hidden" id="quizHintText"></div>
             </div>
@@ -342,9 +350,45 @@
     </div>
   </div>
 
+  <!-- Modal: YouGlish Native Pronunciation Player -->
+  <div class="modal-backdrop hidden" id="youglishModalBackdrop" aria-hidden="true">
+    <div class="modal-sheet yg-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="ygModalWord">
+      <div class="modal-header yg-modal-header">
+        <div>
+          <h2 id="ygModalWord">pneumothorax</h2>
+          <p class="yg-modal-sub" id="ygModalStatus">YouGlish 원어민 실제 발음 불러오는 중...</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeYgModalBtn" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="yg-accent-bar" id="ygAccentBar">
+        <button type="button" class="pill-btn active" data-accent="us">미국식 (US)</button>
+        <button type="button" class="pill-btn" data-accent="uk">영국식 (UK)</button>
+        <button type="button" class="pill-btn" data-accent="">전체</button>
+      </div>
+
+      <div class="yg-player-wrap">
+        <div id="ygWidgetContainer"></div>
+      </div>
+
+      <div class="yg-controls-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="ygPrevBtn">← 이전</button>
+        <button type="button" class="btn btn-secondary btn-sm btn-grow" id="ygReplayBtn">↻ 다시 듣기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ygNextBtn">다음 원어민 →</button>
+      </div>
+
+      <div class="yg-footer-row">
+        <a id="ygExternalLink" class="text-btn" href="https://youglish.com" target="_blank" rel="noopener noreferrer">
+          YouGlish 사이트에서 직접 열기 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script async src="https://youglish.com/public/emb/widget.js" charset="utf-8"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
