@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="VocaNote" />
+  <meta name="theme-color" content="#2563EB" />
+  <title>VocaNote - 영어 단어장</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">VocaNote</h1>
+            <p class="brand-subtitle" id="headerSubtitle">영어 단어 검색 · 단어장 · 시험</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="백업 및 설정" title="백업 및 설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- TAB 1: SEARCH -->
+      <section class="tab-panel active" id="panel-search" role="tabpanel" aria-labelledby="tab-search">
+        <form class="search-form" id="searchForm" autocomplete="off">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="영어 단어 검색 (예: resilient)"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="search"
+            />
+            <button type="button" class="clear-btn hidden" id="clearSearchBtn" aria-label="입력 지우기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <button type="submit" class="btn btn-primary search-submit-btn">검색</button>
+        </form>
+
+        <!-- Search Result Area -->
+        <div id="searchResultContainer" class="result-container"></div>
+
+        <!-- Recent Searches -->
+        <div class="section-block" id="recentSearchesBlock" hidden>
+          <div class="section-head">
+            <h2 class="section-title">최근 검색</h2>
+            <button type="button" class="text-btn" id="clearRecentBtn">지우기</button>
+          </div>
+          <div class="chip-list" id="recentChips"></div>
+        </div>
+
+        <div class="manual-add-row" id="manualAddRow">
+          <button type="button" class="text-btn" id="openManualAddBtn">+ 단어 직접 추가하기</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SAVED WORDS -->
+      <section class="tab-panel" id="panel-saved" role="tabpanel" aria-labelledby="tab-saved">
+        <div class="saved-toolbar">
+          <div class="saved-stats-row">
+            <div class="stat-pill">
+              <span class="stat-label">저장된 단어</span>
+              <strong class="stat-value" id="savedCountValue">0</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleBlurMeaningBtn">뜻 가리기</button>
+              <button type="button" class="btn btn-primary btn-sm" id="quickStartQuizBtn">시험 보기</button>
+            </div>
+          </div>
+          <div class="saved-filter-row">
+            <input
+              type="search"
+              id="savedFilterInput"
+              class="filter-input"
+              placeholder="저장된 단어 또는 뜻 필터..."
+              autocapitalize="none"
+              autocorrect="off"
+            />
+            <select id="savedSortSelect" class="sort-select" aria-label="정렬 기준">
+              <option value="newest">최신순</option>
+              <option value="alpha">알파벳순</option>
+              <option value="missed">많이 틀린순</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="savedWordsList" class="saved-list"></div>
+      </section>
+
+      <!-- TAB 3: QUIZ -->
+      <section class="tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+        <!-- Quiz Setup View -->
+        <div id="quizSetupView" class="quiz-setup">
+          <div class="card quiz-setup-card">
+            <h2 class="card-heading">단어 시험 설정</h2>
+            <p class="card-desc">저장해 둔 단어들을 직접 입력하며 복습해 보세요.</p>
+
+            <div class="form-group">
+              <label class="field-label">시험 방식</label>
+              <div class="mode-selector" role="radiogroup" aria-label="시험 방식 선택">
+                <button type="button" class="mode-option active" role="radio" aria-checked="true" data-mode="en-to-ko">
+                  <div class="mode-badge">메인</div>
+                  <div class="mode-title">영어 / 발음 → 한글 뜻</div>
+                  <div class="mode-sub">영어 단어와 발음을 보고 한글 뜻을 입력</div>
+                </button>
+                <button type="button" class="mode-option" role="radio" aria-checked="false" data-mode="ko-to-en">
+                  <div class="mode-badge secondary">역방향</div>
+                  <div class="mode-title">한글 뜻 → 영어 단어</div>
+                  <div class="mode-sub">한글 뜻을 보고 영어 철자를 입력</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">출제 범위</label>
+              <div class="pill-group" id="quizCountGroup">
+                <button type="button" class="pill-btn active" data-count="all">전체</button>
+                <button type="button" class="pill-btn" data-count="5">5문제</button>
+                <button type="button" class="pill-btn" data-count="10">10문제</button>
+                <button type="button" class="pill-btn" data-count="20">20문제</button>
+                <button type="button" class="pill-btn" data-count="missed">틀린 단어</button>
+              </div>
+            </div>
+
+            <div class="toggle-row" id="autoPlayRow">
+              <div>
+                <div class="toggle-title">문제 시작 시 발음 자동 재생</div>
+                <div class="toggle-sub">영어 → 한글 모드에서 단어 발음을 들려줘요</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoPlayAudioCheckbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="quizEmptyWarning" class="inline-notice hidden">
+              시험을 보려면 먼저 단어를 1개 이상 저장해 주세요.
+            </div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-full" id="startQuizBtn">
+              시험 시작하기
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Active View -->
+        <div id="quizActiveView" class="quiz-active hidden">
+          <div class="quiz-top-bar">
+            <button type="button" class="text-btn" id="exitQuizBtn">← 나가기</button>
+            <div class="quiz-progress-text" id="quizProgressText">1 / 5</div>
+            <div class="quiz-score-pill" id="quizLiveScore">정답 0</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+          </div>
+
+          <div class="card quiz-question-card">
+            <div class="quiz-mode-tag" id="quizActiveModeTag">영어 → 한글 뜻</div>
+
+            <div class="quiz-prompt-area" id="quizPromptArea">
+              <div class="quiz-prompt-word" id="quizPromptMain">serendipity</div>
+              <div class="quiz-prompt-phonetic" id="quizPromptPhonetic">/ˌser.ənˈdɪp.ə.ti/</div>
+              <button type="button" class="audio-btn audio-btn-lg" id="quizAudioBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <span>발음 듣기</span>
+              </button>
+              <button type="button" class="text-btn hint-btn hidden" id="quizHintBtn">힌트 보기</button>
+              <div class="quiz-hint-text hidden" id="quizHintText"></div>
+            </div>
+
+            <form id="quizAnswerForm" class="quiz-answer-form" autocomplete="off">
+              <input
+                type="text"
+                id="quizAnswerInput"
+                class="quiz-input"
+                placeholder="한글 뜻을 입력하세요"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="done"
+              />
+              <div class="quiz-action-row" id="quizSubmitRow">
+                <button type="button" class="btn btn-ghost" id="quizSkipBtn">모름</button>
+                <button type="submit" class="btn btn-primary btn-grow">정답 확인</button>
+              </div>
+            </form>
+
+            <!-- Feedback Box -->
+            <div id="quizFeedbackBox" class="quiz-feedback hidden">
+              <div class="feedback-header">
+                <span class="feedback-badge" id="feedbackBadge">정답!</span>
+                <button type="button" class="text-btn hidden" id="overrideCorrectBtn">내 답도 정답 인정</button>
+              </div>
+              <div class="feedback-answer">
+                <span class="feedback-label">정답</span>
+                <strong id="feedbackCorrectAnswer"></strong>
+              </div>
+              <button type="button" class="btn btn-primary btn-lg btn-full" id="quizNextBtn">다음 문제</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Summary View -->
+        <div id="quizSummaryView" class="quiz-summary hidden">
+          <div class="card summary-card">
+            <div class="summary-emoji" id="summaryEmoji">🎉</div>
+            <h2 class="summary-title">시험 완료!</h2>
+            <div class="summary-score-big" id="summaryScoreBig">8 / 10</div>
+            <p class="summary-percent" id="summaryPercent">정답률 80%</p>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary btn-lg btn-full hidden" id="retryWrongBtn">
+                틀린 단어만 다시 풀기
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg btn-full" id="restartQuizBtn">
+                새 시험 보기
+              </button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <h3 class="section-title">문제별 결과</h3>
+            <div id="summaryResultsList" class="summary-results-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom iOS-style Tab Bar -->
+    <nav class="tab-bar" role="tablist" aria-label="메인 메뉴">
+      <button type="button" class="tab-item active" id="tab-search" role="tab" aria-selected="true" data-tab="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span>검색</span>
+      </button>
+      <button type="button" class="tab-item" id="tab-saved" role="tab" aria-selected="false" data-tab="saved">
+        <div class="tab-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="tab-badge hidden" id="savedTabBadge">0</span>
+        </div>
+        <span>단어장</span>
+      </button>
+      <button type="button" class="tab-item" id="tab-quiz" role="tab" aria-selected="false" data-tab="quiz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>시험</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Manual Add / Edit Word -->
+  <div class="modal-backdrop hidden" id="wordModalBackdrop" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="wordModalTitle">
+      <div class="modal-header">
+        <h2 id="wordModalTitle">단어 직접 추가</h2>
+        <button type="button" class="icon-btn" id="closeWordModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="wordModalForm" class="modal-form">
+        <input type="hidden" id="modalEditOriginalWord" />
+        <div class="form-group">
+          <label class="field-label" for="modalWordInput">영어 단어 *</label>
+          <input type="text" id="modalWordInput" class="text-input" placeholder="예: resilient" required autocapitalize="none" autocorrect="off" />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="modalPhoneticInput">발음기호</label>
+          <input type="text" id="modalPhoneticInput" class="text-input" placeholder="예: /rɪˈzɪl.jənt/" />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="modalMeaningInput">한글 뜻 * (쉼표로 여러 뜻 구분 가능)</label>
+          <input type="text" id="modalMeaningInput" class="text-input" placeholder="예: 회복력이 있는, 탄력적인" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelWordModalBtn">취소</button>
+          <button type="submit" class="btn btn-primary btn-grow">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Settings / Backup & iPhone Tip -->
+  <div class="modal-backdrop hidden" id="settingsModalBackdrop" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">설정 및 백업</h2>
+        <button type="button" class="icon-btn" id="closeSettingsModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="info-box">
+          <strong>아이폰 홈 화면에 추가하기</strong>
+          <p>iPhone Safari에서 하단 <b>공유(↑)</b> 버튼을 누른 뒤 <b>홈 화면에 추가</b>를 선택하면 앱처럼 전체 화면으로 사용할 수 있어요.</p>
+        </div>
+        <div class="settings-actions">
+          <button type="button" class="btn btn-secondary btn-full" id="exportJsonBtn">단어장 백업 (JSON 내보내기)</button>
+          <label class="btn btn-ghost btn-full file-btn-label">
+            단어장 불러오기 (JSON)
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

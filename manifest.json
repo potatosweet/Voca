@@ -1,0 +1,18 @@
+{
+  "name": "VocaNote - 영어 단어장",
+  "short_name": "VocaNote",
+  "description": "영어 단어 검색, 발음 듣기, 단어장 저장, 그리고 시험까지 한 번에 하는 영어 단어 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#2563EB",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
